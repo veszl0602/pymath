@@ -90,6 +90,15 @@ code{font-family:var(--mono);font-size:.88em;background:var(--brand-soft2);borde
 .rcard{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .rcard .s{font-weight:700}
 .rcard .n{font-size:13.5px;color:var(--muted)}
+.rgo{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.rgo:hover,.rgo:focus-visible{border-color:var(--brand);box-shadow:0 2px 10px rgba(16,137,70,.12);outline:none}
+.rfn{list-style:none;margin:2px 0;padding:0;display:grid;gap:6px}
+.rfn li{display:flex;align-items:center;gap:10px}.rfn li .fchip{flex:none}
+.rfn li span{font-size:14.5px}
+.rfn li em{font-style:normal;font-size:12px;color:var(--muted);margin-left:8px}
+.tfn{margin:14px 0 6px}.tfn .rfn{margin-top:6px}.rfn-2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.rfn-solo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rcard .go{font-size:13px;color:var(--brand);font-weight:600}
 .rcard a.t{font-size:13px;text-decoration:none}
 /* showcase */
 .show{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -335,7 +344,7 @@ ul.know details .codebox{margin-top:8px}
 
 .cmpf{display:grid;gap:10px}.cmpf .cr{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:10px 14px}.cmpf .cr b{display:block;font-size:15.5px}.cmpf .cr b span{color:var(--muted);font-weight:500;font-size:13px;margin:0 4px}.cmpf .cr p{margin:5px 0 0;line-height:1.65}
 .gall{margin-bottom:22px}.gall h3{font-size:17px;color:var(--ink);margin:0 0 10px}.gall .results{width:100%;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.gall .rcard{align-content:start;grid-auto-rows:min-content}.gall .tags{align-items:flex-start;align-content:flex-start}.gall .rcard .t{display:none}.gall h3 a{color:inherit;text-decoration:none}.gall h3 a:hover{color:var(--brand)}
+.gall .rcard{align-content:start;grid-auto-rows:min-content}.gall .tags{align-items:flex-start;align-content:flex-start}.gall .rcard .t,.gall .rcard .go{display:none}.gall h3 a{color:inherit;text-decoration:none}.gall h3 a:hover{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -753,7 +762,8 @@ const GUIDE = [
 { s: "부정적분·정적분 계산", kw: ["적분", "부정적분", "정적분", "적분상수", "원시함수"], tools: ["integrate", "Integral"], note: "적분상수는 생략된다. 조건이 있으면 + C를 직접 붙인다.", t: 10 },
 { s: "접선의 방정식", kw: ["접선", "접선의 방정식", "기울기", "할선", "미분계수"], tools: ["diff", "subs", "solve", "Eq"], note: "할선의 기울기가 접선으로 다가가는 그림과 함께 보면 이해가 쉽다.", t: 9 },
 { s: "삼각함수 식 펼치기 (덧셈정리)", kw: ["덧셈정리", "삼각함수 전개", "배각", "펼치기", "sin(a+b)"], tools: ["expand_trig", "expand"], note: "expand_trig가 교과서 모양에 가깝다.", t: 6 },
-{ s: "삼각함수 식 간단히 하기·합성", kw: ["삼각함수", "합성", "간단히", "삼각함수 정리", "모으기"], tools: ["trigsimp", "fu", "simplify", "TR2", "TR8", "TR9"], note: "줄여지지 않으면 TR2 → together → trigsimp 순서로 직접 지정한다.", t: 6 },
+{ s: "삼각함수 식 간단히 하기·합성", kw: ["삼각함수", "합성", "간단히", "삼각함수 정리", "모으기"], tools: ["trigsimp", "fu"], note: "먼저 trigsimp. 합성처럼 더 짧은 모양을 찾을 때는 fu.", t: 6 },
+{ s: "삼각함수 식을 한 단계씩 바꾸기", kw: ["삼각함수", "tan", "곱을 합으로", "합을 곱으로", "삼각함수 변형", "간단히"], tools: ["TR2", "TR8", "TR9"], note: "TR2는 tan을 sin·cos로, TR8은 곱을 합으로, TR9는 합을 곱으로 바꾼다. 줄여지지 않으면 TR2 → together → trigsimp.", t: 6 },
 { s: "공식이 맞는지 검증", kw: ["공식 검증", "항등식", "증명", "맞는지", "참 거짓"], tools: ["simplify", "equals", "Eq"], note: "Eq는 적어 둘 뿐 검증하지 않는다. simplify(좌변 − 우변)이 0인지 본다.", t: 6 },
 { s: "다항방정식 풀기 (중근 포함)", kw: ["방정식", "이차방정식", "삼차방정식", "근", "중근", "해"], tools: ["solve", "roots", "solveset"], note: "중근이 몇 개인지는 roots가 알려 준다.", t: 2 },
 { s: "지수·로그방정식 풀기", kw: ["지수방정식", "로그방정식", "지수", "로그", "치환"], tools: ["solve", "solveset", "nsolve", "nsimplify"], note: "solve는 복소수 해까지 준다. 실수 해만 원하면 solveset(domain=S.Reals). 3^x = t 치환은 직접 하는 편이 안전하다.", t: 2 },
@@ -771,19 +781,25 @@ const GUIDE = [
 { s: "사잇값 정리로 근 찾기", kw: ["사잇값", "중간값", "이분법", "근의 존재"], tools: ["nsolve", "real_roots", "solveset"], note: "정확한 값은 real_roots, 근삿값은 nsolve.", t: 8 },
 { s: "극대·극소, 증가·감소", kw: ["극대", "극소", "극값", "증가", "감소", "임계점"], tools: ["stationary_points", "diff", "solveset", "is_increasing"], note: "이계도함수가 0이면 부호 변화를 본다.", t: 9 },
 { s: "닫힌 구간의 최댓값·최솟값", kw: ["최댓값", "최솟값", "최대", "최소", "최적화"], tools: ["minimum", "Interval", "minimize_scalar"], note: "수치 최적화는 끝점의 값과 꼭 비교한다.", t: 9 },
-{ s: "행렬 계산 (곱, 행렬식, 역행렬)", kw: ["행렬", "역행렬", "행렬식", "행렬곱", "matrix"], tools: ["Matrix", "det", "inv", "np.array", "np.linalg.det", "np.linalg.inv"], note: "NumPy의 *는 성분끼리의 곱이다. 행렬곱은 @.", t: 4 },
+{ s: "행렬식 구하기", kw: ["행렬식", "det"], tools: ["det", "np.linalg.det"], note: "SymPy는 −2처럼 정확한 값, NumPy는 −2.0000000000000004처럼 소수 오차가 섞인 값을 준다.", t: 4 },
+{ s: "역행렬 구하기", kw: ["역행렬", "inverse"], tools: ["inv", "np.linalg.inv"], note: "SymPy는 분수 그대로 정확하게, NumPy는 소수로 준다. 행렬식이 0이면 둘 다 오류가 난다.", t: 4 },
+{ s: "행렬 만들기와 행렬의 곱", kw: ["행렬곱", "행렬의 곱", "행렬 곱셈", "matrix"], tools: ["Matrix", "np.array"], note: "SymPy Matrix는 *가 행렬곱이다. NumPy는 *가 성분끼리의 곱이라 행렬곱은 @를 쓴다.", t: 4 },
 { s: "정확한 값으로 계산 (분수·무리수)", kw: ["분수", "소수 오차", "정확한 값", "무리수", "근호", "루트", "0.1"], tools: ["Rational", "sqrt", "nsimplify", "N"], note: "1/3 대신 Rational(1, 3). 소수가 섞이면 답도 소수가 된다.", t: 1 },
 { s: "√(x²)나 로그 법칙처럼 조건이 필요한 정리", kw: ["가정", "양수", "음수", "루트 제곱", "로그 법칙", "조건"], tools: ["symbols", "refine", "ask", "expand_log"], note: "symbols('x', positive=True)처럼 문자에 조건을 준다.", t: 1 },
-{ s: "식을 원하는 모양으로 (전개·약분·통분·부분분수·정리)", kw: ["전개", "약분", "통분", "부분분수", "내림차순", "식 변형", "유리식", "정리"], tools: ["expand", "cancel", "together", "apart", "collect", "simplify"], note: "simplify는 모양을 고를 수 없다. 원하는 모양에 맞는 함수를 쓴다.", t: 1 },
+{ s: "식을 전개하고 내림차순으로 정리", kw: ["전개", "내림차순", "정리", "식 변형", "동류항"], tools: ["expand", "collect"], note: "expand로 괄호를 풀고, collect로 한 문자에 대해 차수별로 모은다. simplify는 모양을 고를 수 없다.", t: 1 },
+{ s: "유리식의 약분·통분", kw: ["약분", "통분", "유리식", "분수식", "식 변형"], tools: ["cancel", "together"], note: "cancel은 약분해 한 분수로, together는 통분해 한 분수로 만든다.", t: 1 },
+{ s: "부분분수로 나누기", kw: ["부분분수", "유리식", "식 변형", "분수 쪼개기"], tools: ["apart"], note: "분수꼴 수열의 합이나 적분 전에 쓴다.", t: 1 },
 { s: "다항식의 나머지·최대공약수", kw: ["나머지정리", "나머지", "몫", "최대공약수", "다항식의 나눗셈"], tools: ["div", "gcd", "subs"], note: "div의 나머지와 대입값이 같으면 나머지정리가 확인된다.", t: 1 },
 { s: "두 식이 같은지 확인", kw: ["같은 식", "동치", "같은지", "항등식"], tools: ["equals", "simplify", "Eq", "srepr"], note: "==는 모양만 비교한다. equals나 simplify(A − B) == 0으로 본다.", t: 1 },
-{ s: "순열·조합의 값과 식", kw: ["경우의 수", "순열", "조합", "팩토리얼", "nCr", "nPr"], tools: ["math.comb", "math.perm", "math.factorial", "binomial", "factorial", "expand_func", "permutations", "combinations"], note: "n이 문자이면 binomial로 적고 expand_func로 펼친다. 조건이 있으면 itertools로 다 세어 확인한다.", t: 3 },
+{ s: "순열·조합·팩토리얼의 값", kw: ["경우의 수", "순열", "조합", "팩토리얼", "nCr", "nPr"], tools: ["math.comb", "math.perm", "math.factorial"], note: "숫자만 있으면 파이썬 math 모듈로 충분하다.", t: 3 },
+{ s: "n이 문자인 순열·조합 식", kw: ["경우의 수", "조합", "이항계수", "nCr", "문자", "팩토리얼"], tools: ["binomial", "expand_func"], note: "binomial(n, 2)로 적고 expand_func로 n에 대한 식으로 펼친다.", t: 3 },
+{ s: "조건이 있는 경우의 수 직접 세기", kw: ["경우의 수", "순열", "조합", "나열", "직접 세기", "조건"], tools: ["permutations", "combinations"], note: "itertools로 모두 나열해 조건에 맞는 것을 세고, 공식으로 구한 값과 맞춰 본다.", t: 3 },
 { s: "약수의 개수·소인수분해", kw: ["약수", "약수의 개수", "소인수분해", "소인수"], tools: ["divisor_count", "factorint"], note: "factorint로 소인수분해한 지수에 1씩 더해 곱하면 약수의 개수다.", t: 3 },
 { s: "직선의 방정식, 수직·평행, 점과 직선 사이의 거리", kw: ["직선의 방정식", "두 점을 지나는", "기울기", "수직", "평행", "점과 직선", "거리"], tools: ["Line", "Point"], note: "x좌표가 같은 두 점은 기울기 공식으로 안 된다. Line은 x = a를 낸다.", t: 5 },
 { s: "원의 방정식, 원과 직선, 접선", kw: ["원의 방정식", "중심", "반지름", "세 점을 지나는 원", "접선", "위치 관계", "판별식"], tools: ["Circle", "discriminant", "Line"], note: "접선을 y = m(x − a) + b로 놓으면 수직 접선을 놓친다. tangent_lines로 확인한다.", t: 5 },
 { s: "함숫값 구하기 (정확한 값·소수·여러 값)", kw: ["함숫값", "대입", "값 넣기", "소수로", "여러 값"], tools: ["subs", "N", "lambdify"], note: "여러 값을 한꺼번에 넣을 때는 lambdify.", t: 5 },
 { s: "고윳값·LU 분해 (교육과정 밖)", kw: ["고윳값", "고유값", "고유벡터", "LU 분해", "LU분해", "삼각행렬", "eigen"], tools: ["eigenvals", "LUdecomposition"], note: "심화 내용. SymPy는 정확한 값, NumPy는 소수.", t: 4 },
-{ s: "문자가 든 행렬, 역행렬이 없는 조건", kw: ["역행렬이 없는", "문자 행렬", "행렬식이 0", "특이행렬"], tools: ["Matrix", "det", "solve"], note: "행렬식 = 0을 solve로 푼다.", t: 4 }
+{ s: "문자가 든 행렬, 역행렬이 없는 조건", kw: ["역행렬이 없는", "문자 행렬", "행렬식이 0", "특이행렬", "행렬식"], tools: ["Matrix", "det", "solve"], note: "행렬식 = 0을 solve로 푼다.", t: 4 }
 ];
 
 // 홈 화면의 '같은 문제, 여러 방법'
@@ -1396,19 +1412,22 @@ function scoreText(q, text, kws) {
 function searchAll(q0) {
   if (!q0.trim()) return null;
   const { q, changed } = fixQuery(q0);
-  const g = GUIDE.map((r, i) => [scoreText(q, r.s + " " + r.tools.join(" ") + " " + r.note, r.kw), i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
+  const gs = GUIDE.map((r, i) => [scoreText(q, r.s + " " + r.tools.join(" ") + " " + r.note, r.kw), i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+  const g = gs.filter(x => x[0] >= (gs.length ? gs[0][0] : 0) * 0.3).slice(0, 4).map(x => x[1]);
   const t = TOPICS.map(t => [scoreText(q, [t.title, t.ask, ...t.when.flat()].join(" ")), t]).filter(x => x[0] > 1).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
   const f = FUNCS.map(f => [scoreText(q, [f.k, f.n, f.sub].join(" ")) + (q.toLowerCase().includes(f.k.toLowerCase()) && f.k.length > 2 ? 4 : 0), f]).filter(x => x[0] > 1).sort((a, b) => b[0] - a[0]).slice(0, 6).map(x => x[1]);
   return { g, t, f, fixed: changed ? q : null };
 }
 const fixHTML = r => r && r.fixed ? `<p class="fixnote"><b>${esc(r.fixed)}</b>(으)로 찾았어요</p>` : "";
-const guideCard = i => { const r = GUIDE[i]; return `<div class="rcard"><span class="s">${esc(r.s)}</span><div class="tags">${r.tools.map(k => fchip(k)).join("")}</div><span class="n">${esc(r.note)}</span><a class="t" href="#${TOPICS[r.t - 1].slug}">${esc(TOPICS[r.t - 1].title)} →</a></div>`; };
+const guideCard = i => { const r = GUIDE[i], tp = TOPICS[r.t - 1]; return `<div class="rcard rgo" data-go="#${tp.slug}" role="link" tabindex="0" aria-label="${esc(r.s)}: ${esc(tp.title)} 전체 보기"><span class="s">${esc(r.s)}</span><ul class="rfn">${r.tools.filter(k => FN[k]).map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul><span class="n">${esc(r.note)}</span><span class="go">${esc(tp.title)} 전체 보기 →</span></div>`; };
+document.addEventListener("click", e => { const c = e.target.closest(".rgo"); if (c && !e.target.closest("a, button")) location.hash = c.dataset.go; });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("rgo")) location.hash = e.target.dataset.go; });
 function resultsHTML(r) {
   if (!r) return "";
   if (!r.g.length && !r.t.length && !r.f.length) return `<p class="muted" style="text-align:center">맞는 항목이 없습니다. 짧은 낱말(예: 인수분해, 극한, 넓이)로 찾아 보세요.</p>`;
   return fixHTML(r) + (r.g.length ? `<div class="rgroup"><h3>문제 상황 → 쓸 도구</h3><div class="results">${r.g.map(guideCard).join("")}</div></div>` : "") +
     (r.t.length ? `<div class="rgroup"><h3>주제</h3><div class="results">${r.t.map(t => `<a class="rcard" style="text-decoration:none;color:inherit" href="#${t.slug}"><span class="s">${esc(t.title)}</span><span class="n">${esc(t.ask)}</span></a>`).join("")}</div></div>` : "") +
-    (r.f.length ? `<div class="rgroup"><h3>함수</h3><div class="tags">${r.f.map(f => fchip(f.k)).join("")}</div></div>` : "");
+    (() => { const shown = new Set(r.g.flatMap(i => GUIDE[i].tools)), rest = r.f.filter(f => !shown.has(f.k)); return rest.length ? `<div class="rgroup"><h3>함수</h3><ul class="rfn rfn-solo">${rest.map(f => `<li>${fchip(f.k)}<span>${esc(f.sub)}<em>${LIBS[f.lib] || ""}</em></span></li>`).join("")}</ul></div>` : ""; })();
 }
 
 /* ---------- 브라우저에서 파이썬 실행 (Pyodide + SymPy 1.14, 웹 워커) ---------- */
@@ -1605,9 +1624,10 @@ function bindHome() {
   const q = $("#q"), res = $("#res");
   const run = () => { res.innerHTML = resultsHTML(searchAll(mathText(q.value))); };
   /* 메인 검색: 입력 중에는 메인 화면 유지, Enter(또는 자동완성 선택·검색 아이콘)일 때만 결과로 전환 */
-  const go = () => { closeSug(); q.blur(); run(); };
+  const go = () => { closeSug(); q.blur(); run(); try { sessionStorage.setItem("pm-q", q.value); } catch (e) {} };
   const closeSug = attachSuggest(q, go) || (() => {});
-  q.addEventListener("input", () => { if (!q.value.trim()) run(); });
+  q.addEventListener("input", () => { if (!q.value.trim()) { run(); try { sessionStorage.removeItem("pm-q"); } catch (e) {} } });
+  try { const last = sessionStorage.getItem("pm-q"); if (last) { q.value = last; run(); } } catch (e) {}
   q.addEventListener("keydown", e => {
     if (e.key !== "Enter" || e.defaultPrevented) return;
     e.preventDefault();
@@ -1760,6 +1780,7 @@ function topic(t) {
     <div class="crumb"><a href="#home">문제 찾기</a> › ${t.courses.join(" · ")}</div>
     <div class="tags" style="margin-bottom:10px">${t.courses.map(c => `<span class="tag">${c}</span>`).join("")}</div>
     <h1>${esc(t.title)}</h1><p class="muted" style="font-size:17px">${esc(t.ask)}</p>
+    ${(() => { const fs = [...new Set(GUIDE.filter(g => g.t === t.n).flatMap(g => g.tools))].filter(k => FN[k]).map(k => FN[k]); return fs.length ? `<div class="tfn"><span class="muted" style="font-size:13px">이 주제에서 쓰는 함수 ${fs.length}개</span><ul class="rfn rfn-solo rfn-2">${fs.map(f => `<li>${fchip(f.k)}<span>${esc(f.sub)}<em>${LIBS[f.lib] || ""}</em></span></li>`).join("")}</ul></div>` : ""; })()}
 
     <div class="s-h"><b>§1</b><h2>이럴 때 보세요</h2></div>
     <ul class="when">${t.when.map(w => `<li><button type="button" class="wq" data-i="${w[2]}"><b>${esc(w[0])}</b><span>${esc(w[1])}</span><em>방법 비교에서 보기: ${esc(t.compare[w[2]][0])} ↓</em></button></li>`).join("")}</ul>
