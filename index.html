@@ -1363,7 +1363,7 @@ function suggest(q, n = 6) {
   const j = jamo(w), lw = w.toLowerCase();
   return VJ.map(([v, vj]) => { const lv = v.toLowerCase(); let s = lv === lw ? -1 : lv.startsWith(lw) || vj.startsWith(j) ? 0 : lv.includes(lw) ? 1 : 9;
     if (s === 9) { const d = Math.min(lev(j, vj), lev(j, vj.slice(0, j.length)) + 1); if (d <= Math.max(1, tol(j))) s = 2 + d; }
-    return [s, v]; }).filter(x => x[0] >= 0 && x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].length - b[1].length).slice(0, n).map(x => x[1]);
+    return [s, v]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].length - b[1].length).slice(0, n).map(x => x[1]);
 }
 function attachSuggest(input, onPick) {
   const wrap = input.closest(".sugwrap"); if (!wrap) return;
