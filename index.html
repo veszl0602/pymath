@@ -1470,13 +1470,14 @@ function searchAll(q0) {
   return { g, t, f, fixed: changed ? q : null };
 }
 const fixHTML = r => r && r.fixed ? `<p class="fixnote"><b>${esc(r.fixed)}</b>(으)로 찾았어요</p>` : "";
-const guideCard = (i, noNote) => { const r = GUIDE[i], tp = TOPICS[r.t - 1]; return `<div class="rcard rgo" data-go="#${tp.slug}" role="link" tabindex="0" aria-label="${esc(r.s)}: ${esc(tp.title)} 전체 보기"><span class="s">${esc(r.s)}</span><ul class="rfn">${r.tools.filter(k => FN[k]).map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul>${noNote === true ? "" : `<span class="n">${esc(r.note)}</span>`}<span class="go">${esc(tp.title)} 전체 보기 →</span></div>`; };
+/* home: 메인 검색 결과(함수마다 한 줄 설명), 그 밖(도구 찾기): 제목과 함수 이름만 */
+const guideCard = (i, mode) => { const r = GUIDE[i], tp = TOPICS[r.t - 1], home = mode === "home"; return `<div class="rcard rgo${home ? "" : " rmini"}" data-go="#${tp.slug}" role="link" tabindex="0" aria-label="${esc(r.s)}: ${esc(tp.title)} 전체 보기"><span class="s">${esc(r.s)}</span>${home ? `<ul class="rfn">${r.tools.filter(k => FN[k]).map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul>` : `<div class="tags">${r.tools.filter(k => FN[k]).map(k => fchip(k)).join("")}</div>`}<span class="go">${esc(tp.title)} 전체 보기 →</span></div>`; };
 document.addEventListener("click", e => { const c = e.target.closest(".rgo"); if (c && !e.target.closest("a, button")) location.hash = c.dataset.go; });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("rgo")) location.hash = e.target.dataset.go; });
 function resultsHTML(r) {
   if (!r) return "";
   if (!r.g.length && !r.t.length && !r.f.length) return `<p class="muted" style="text-align:center">맞는 항목이 없습니다. 짧은 낱말(예: 인수분해, 극한, 넓이)로 찾아 보세요.</p>`;
-  return fixHTML(r) + (r.g.length ? `<div class="rgroup"><h3>문제 상황 → 쓸 도구</h3><div class="results">${r.g.map(i => guideCard(i, true)).join("")}</div></div>` : "") +
+  return fixHTML(r) + (r.g.length ? `<div class="rgroup"><h3>문제 상황 → 쓸 도구</h3><div class="results">${r.g.map(i => guideCard(i, "home")).join("")}</div></div>` : "") +
     (r.t.length ? `<div class="rgroup"><h3>주제</h3><div class="results">${r.t.map(t => `<a class="rcard" style="text-decoration:none;color:inherit" href="#${t.slug}"><span class="s">${esc(t.title)}</span><span class="n">${esc(t.ask)}</span></a>`).join("")}</div></div>` : "") +
     (() => { const shown = new Set(r.g.flatMap(i => GUIDE[i].tools)), rest = r.f.filter(f => !shown.has(f.k)); return rest.length ? `<div class="rgroup"><h3>함수</h3><ul class="rfn rfn-solo">${rest.map(f => `<li>${fchip(f.k)}<span>${esc(f.sub)}<em>${LIBS[f.lib] || ""}</em></span></li>`).join("")}</ul></div>` : ""; })();
 }
