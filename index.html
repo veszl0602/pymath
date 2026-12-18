@@ -342,7 +342,17 @@ ul.know details .codebox{margin-top:8px}
 @media (max-width:620px){.ab-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.ab-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-h{font-size:22px}}
 
-.cmpf{display:grid;gap:10px}.cmpf .cr{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:10px 14px}.cmpf .cr b{display:block;font-size:15.5px}.cmpf .cr b span{color:var(--muted);font-weight:500;font-size:13px;margin:0 4px}.cmpf .cr p{margin:5px 0 0;line-height:1.65}
+.cmpf{display:grid;gap:10px}.cmpf .cr{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:10px 14px}.cmpf .cr-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cmpf .cr-h b{font-size:16px}
+.cr-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+@media (max-width:640px){.cr-g{grid-template-columns:1fr}}
+.cs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.cs-l{font-weight:700;font-size:14px}.cs-l em{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+.cs pre{margin:6px 0 4px;font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:pre-wrap;word-break:break-all}
+.cs-o{font-family:var(--mono);font-size:16px;font-weight:700;overflow-x:auto;white-space:pre}
+.cr-p{margin:8px 0 0;padding-left:18px;line-height:1.65}.cr-p li{margin:2px 0}
+.ei{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:0 2px 0 3px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:none;color:var(--brand);font:italic 700 10.5px/1 Georgia,serif;vertical-align:super;cursor:pointer}
+.einfo{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.6}
+.einfo b{font-family:var(--mono);margin-right:6px}.cmpf .cr-h span{color:var(--muted);font-size:13px}.cmpf .cr p{margin:5px 0 0;line-height:1.65}
 .gall{margin-bottom:22px}.gall h3{font-size:17px;color:var(--ink);margin:0 0 10px}.gall .results{width:100%;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .gall .rcard{align-content:start;grid-auto-rows:min-content}.gall .tags{align-items:flex-start;align-content:flex-start}.gall .rcard .t,.gall .rcard .go{display:none}.gall h3 a{color:inherit;text-decoration:none}.gall h3 a:hover{color:var(--brand)}
 </style>
@@ -1189,6 +1199,33 @@ const ONE = {
 "math.sqrt": "제곱근을 소수로 구하기", "math.comb": "조합의 수를 정수로 구하기", "math.perm": "순열의 수를 정수로 구하기", "math.factorial": "팩토리얼을 정수로 구하기", "math.gcd": "정수의 최대공약수 구하기", "refine": "가정을 써서 식 정리하기", "ask": "가정 아래 성질이 참인지 묻기", "expand_log": "로그를 합·차로 펼치기", "cancel": "분수식을 약분하기", "collect": "같은 문자끼리 묶기", "gcd": "다항식의 최대공약수 구하기", "div": "다항식 나눗셈의 몫과 나머지", "srepr": "식의 내부 구조 보기", "factorial": "n! 계산하기", "binomial": "조합 ₙCᵣ을 식으로 다루기", "expand_func": "함수를 식으로 풀어 쓰기", "LUdecomposition": "행렬을 두 삼각행렬로 나누기"
 };
 
+/* ---------- 오류 이름 풀이 (§3의 ⓘ 버튼) ---------- */
+const ERRK = {
+  NonInvertibleMatrixError: "SymPy에서 역행렬이 없는 행렬(행렬식이 0인 행렬)의 역행렬을 구하려 할 때 나는 오류입니다.",
+  LinAlgError: "NumPy의 행렬 계산 오류입니다. 역행렬이 없는(행렬식이 0인) 행렬로 역행렬이나 연립방정식을 구하려 할 때 납니다.",
+  NotImplementedError: "SymPy가 그 문제를 푸는 방법을 아직 갖고 있지 않다는 뜻입니다. 답이 없다는 뜻은 아닙니다. 다른 함수(nsolve 등)를 써 봅니다.",
+  ModuleNotFoundError: "설치되지 않았거나 이름이 틀린 모듈을 import하려 할 때 나는 오류입니다.",
+  ZeroDivisionError: "0으로 나누려 할 때 나는 오류입니다. 예: x좌표가 같은 두 점으로 기울기를 구할 때.",
+  SympifyError: "SymPy가 입력을 수식으로 바꾸지 못할 때 나는 오류입니다. 식을 잘못 적었거나 NumPy 배열 같은 것을 넣었을 때 납니다.",
+  GeometryError: "SymPy 도형을 만들 수 없을 때 나는 오류입니다. 예: 반지름이 허수인 원.",
+  ValueError: "입력의 종류는 맞지만 값이 알맞지 않을 때 나는 오류입니다. 예: 범위 밖의 값, 계산할 수 없는 조건.",
+  TypeError: "자료의 종류가 맞지 않을 때 나는 오류입니다. 예: SymPy 식을 math 함수나 float()에 넣을 때.",
+  NameError: "정의하지 않은 이름을 쓸 때 나는 오류입니다. import나 symbols 선언을 빠뜨린 경우가 많습니다."
+};
+const ERRRE = new RegExp("\\b(" + Object.keys(ERRK).join("|") + ")\\b", "g");
+const errMark = t => esc(t).replace(ERRRE, m => `${m}<button type="button" class="ei" data-e="${m}" aria-label="${m} 뜻">i</button>`);
+document.addEventListener("click", e => { const b = e.target.closest(".ei"); if (!b) return; const box = b.closest("li").querySelector(".einfo"); if (!box) return;
+  if (!box.hidden && box.dataset.e === b.dataset.e) { box.hidden = true; return; }
+  box.dataset.e = b.dataset.e; box.innerHTML = `<b>${b.dataset.e}</b> ${esc(ERRK[b.dataset.e])}`; box.hidden = false; });
+/* §4 비교: 두 함수의 기본 코드와 결과를 나란히, 설명은 문장마다 한 줄 */
+const fnFind = label => { const n = label.replace(/^(SymPy|NumPy|SciPy|Python)\s+/, "").trim(); return FN[n] || FUNCS.find(f => f.n === n); };
+const cmpSide = f => `<div class="cs"><span class="cs-l">${esc(f.n)}<em>${LIBS[f.lib] || ""}</em></span><pre>${esc(f.use)}</pre><div class="cs-o">${esc(f.out)}</div></div>`;
+/* 같은 입력을 넣은 기본 예시가 있는 쌍만 코드·결과를 나란히 보인다 */
+const SAMEIN = new Set(["det|np.linalg.det", "Matrix|np.array", "nroots|real_roots", "permutations|combinations", "np.trapezoid|simpson"]);
+const sameIn = (a, b) => SAMEIN.has(a + "|" + b) || SAMEIN.has(b + "|" + a);
+const cmpRow = (f, r) => { const o = fnFind(r[0]); const both = o && o !== f && f.use && f.out && o.use && o.out && sameIn(f.k, o.k);
+  return `<div class="cr"><div class="cr-h"><b>${esc(f.n)}</b><span>vs</span><b>${esc(r[0])}</b></div>${both ? `<div class="cr-g">${cmpSide(f)}${cmpSide(o)}</div>` : ""}<ul class="cr-p">${r[1].split(/(?<=[다요]\.)\s+/).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`; };
+
 /* ---------- 함수마다 알고 가야 할 점 (없으면 FUNCS의 warn 한 줄을 쓴다) ---------- */
 const P_ = {
   lim_dir: { t: "방향을 안 쓰면 우극한만 계산한다", d: "limit(1/x, x, 0)은 극한이 없는데도 oo를 준다. 양쪽 극한은 dir='+-'.", cell: "8-3" },
@@ -1733,10 +1770,10 @@ function fnPage(f) {
 
     ${f.guides.length || f.topics.length ? S("이럴 때 쓴다") + `<ul class="guide">${f.guides.length ? f.guides.map(i => `<li>${esc(GUIDE[i].s)}</li>`).join("") : f.topics.map(n => `<li>${esc(TOPICS[n - 1].ask)}</li>`).join("")}</ul>` : ""}
 
-    ${f.know.length ? S("알고 가야 할 점") + `<ul class="know">${f.know.map(k => `<li>${k.t ? `<b>${esc(k.t)}</b>` : ""}<p>${esc(k.d)}</p>${k.cell && CELL[k.cell] ? `<details><summary>코드와 결과</summary>${cellBox(k.cell, f.k, false)}</details>` : ""}</li>`).join("")}</ul>` : ""}
+    ${f.know.length ? S("알고 가야 할 점") + `<ul class="know">${f.know.map(k => `<li>${k.t ? `<b>${errMark(k.t)}</b>` : ""}<p>${errMark(k.d)}</p><div class="einfo" hidden></div>${k.cell && CELL[k.cell] ? `<details><summary>코드와 결과</summary>${cellBox(k.cell, f.k, false)}</details>` : ""}</li>`).join("")}</ul>` : ""}
 
     ${S("다른 방법과 비교")}
-    ${CMPF[f.k] ? `<div class="cmpf">${CMPF[f.k].map(r => `<div class="cr"><b>${esc(f.n)} <span>vs</span> ${esc(r[0])}</b><p>${esc(r[1])}</p></div>`).join("")}</div>` : `<div class="note">${esc(f.cmp)}</div>`}
+    ${CMPF[f.k] ? `<div class="cmpf">${CMPF[f.k].map(r => cmpRow(f, r)).join("")}</div>` : `<div class="note">${esc(f.cmp)}</div>`}
 
     ${S("예시 만들기")}
     <div class="ask">
