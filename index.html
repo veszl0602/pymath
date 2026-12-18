@@ -97,6 +97,24 @@ code{font-family:var(--mono);font-size:.88em;background:var(--brand-soft2);borde
 .rfn li span{font-size:14.5px}
 .rfn li em{font-style:normal;font-size:12px;color:var(--muted);margin-left:8px}
 .tfn{margin:14px 0 6px}.tfn .rfn{margin-top:6px}.rfn-2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.tgrp{display:grid;gap:6px;margin-top:6px}
+.tg{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tg summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none}
+.tg summary::-webkit-details-marker{display:none}
+.tg summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.tg[open] summary::before{transform:rotate(90deg)}
+.tg summary a{font-weight:700;color:inherit;text-decoration:none}.tg summary a:hover{color:var(--brand);text-decoration:underline}
+.tg summary span{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.tg .rfn{padding:0 14px 12px}
+.labd>summary{display:inline-block;cursor:pointer;padding:9px 16px;border:1px solid var(--brand);border-radius:10px;color:var(--brand);font-weight:600;margin-bottom:12px}
+.labd[open]>summary{background:var(--brand-soft2)}
+.sfn{display:grid;gap:10px}
+.sfc{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;color:inherit;background:var(--surface)}
+.sfc:hover{border-color:var(--brand)}
+.sfc-h{display:flex;align-items:baseline;gap:8px}.sfc-h b{font-family:var(--mono);font-size:16px;color:var(--brand)}.sfc-h em{font-style:normal;font-size:12px;color:var(--muted)}.sfc-h i{margin-left:auto;font-style:normal;font-size:13px;color:var(--brand)}
+.sfc-d{font-size:15px}
+.sfc pre{margin:4px 0 0;font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:pre-wrap;word-break:break-all}
+.sfc-o{font-family:var(--mono);font-size:14px;font-weight:700;white-space:pre-wrap;word-break:break-all}
 .rfn-solo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .rcard .go{font-size:13px;color:var(--brand);font-weight:600}
 .rcard a.t{font-size:13px;text-decoration:none}
@@ -1471,7 +1489,7 @@ function searchAll(q0) {
 }
 const fixHTML = r => r && r.fixed ? `<p class="fixnote"><b>${esc(r.fixed)}</b>(으)로 찾았어요</p>` : "";
 /* home: 메인 검색 결과(함수마다 한 줄 설명), 그 밖(도구 찾기): 제목과 함수 이름만 */
-const guideCard = (i, mode) => { const r = GUIDE[i], tp = TOPICS[r.t - 1], home = mode === "home"; return `<div class="rcard rgo${home ? "" : " rmini"}" data-go="#${tp.slug}" role="link" tabindex="0" aria-label="${esc(r.s)}: ${esc(tp.title)} 전체 보기"><span class="s">${esc(r.s)}</span>${home ? `<ul class="rfn">${r.tools.filter(k => FN[k]).map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul>` : `<div class="tags">${r.tools.filter(k => FN[k]).map(k => fchip(k)).join("")}</div>`}<span class="go">${esc(tp.title)} 전체 보기 →</span></div>`; };
+const guideCard = (i, mode) => { const r = GUIDE[i], tp = TOPICS[r.t - 1], home = mode === "home"; return `<div class="rcard rgo${home ? "" : " rmini"}" data-go="#s/${i}" role="link" tabindex="0" aria-label="${esc(r.s)} 자세히 보기"><span class="s">${esc(r.s)}</span>${home ? `<ul class="rfn">${r.tools.filter(k => FN[k]).map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul>` : `<div class="tags">${r.tools.filter(k => FN[k]).map(k => fchip(k)).join("")}</div>`}<span class="go">자세히 보기 →</span></div>`; };
 document.addEventListener("click", e => { const c = e.target.closest(".rgo"); if (c && !e.target.closest("a, button")) location.hash = c.dataset.go; });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("rgo")) location.hash = e.target.dataset.go; });
 function resultsHTML(r) {
@@ -1832,7 +1850,7 @@ function topic(t) {
     <div class="crumb"><a href="#home">문제 찾기</a> › ${t.courses.join(" · ")}</div>
     <div class="tags" style="margin-bottom:10px">${t.courses.map(c => `<span class="tag">${c}</span>`).join("")}</div>
     <h1>${esc(t.title)}</h1><p class="muted" style="font-size:17px">${esc(t.ask)}</p>
-    ${(() => { const fs = [...new Set(GUIDE.filter(g => g.t === t.n).flatMap(g => g.tools))].filter(k => FN[k]).map(k => FN[k]); return fs.length ? `<div class="tfn"><span class="muted" style="font-size:13px">이 주제에서 쓰는 함수 ${fs.length}개</span><ul class="rfn rfn-solo rfn-2">${fs.map(f => `<li>${fchip(f.k)}<span>${esc(f.sub)}<em>${LIBS[f.lib] || ""}</em></span></li>`).join("")}</ul></div>` : ""; })()}
+    ${(() => { const gs = GUIDE.map((g, i) => g.t === t.n ? i : -1).filter(i => i >= 0); if (!gs.length) return ""; const n = new Set(gs.flatMap(i => GUIDE[i].tools).filter(k => FN[k])).size; return `<div class="tfn"><span class="muted" style="font-size:13px">이 주제에서 쓰는 함수 ${n}개 · 상황 ${gs.length}가지 (상황 이름을 누르면 그 상황만 모아 봅니다)</span><div class="tgrp">${gs.map(i => { const fk = GUIDE[i].tools.filter(k => FN[k]); return `<details class="tg"><summary><a href="#s/${i}">${esc(GUIDE[i].s)}</a><span>${fk.length}개</span></summary><ul class="rfn">${fk.map(k => `<li>${fchip(k)}<span>${esc(FN[k].sub)}<em>${LIBS[FN[k].lib] || ""}</em></span></li>`).join("")}</ul></details>`; }).join("")}</div></div>`; })()}
 
     <div class="s-h"><b>§1</b><h2>이럴 때 보세요</h2></div>
     <ul class="when">${t.when.map(w => `<li><button type="button" class="wq" data-i="${w[2]}"><b>${esc(w[0])}</b><span>${esc(w[1])}</span><em>방법 비교에서 보기: ${esc(t.compare[w[2]][0])} ↓</em></button></li>`).join("")}</ul>
@@ -1841,7 +1859,7 @@ function topic(t) {
     <div class="mbtns" id="mb">${t.compare.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(r[0])}</button>`).join("")}</div>
     <div id="md"></div>
 
-    ${t.widget ? `<div class="s-h"><b>§3</b><h2>직접 해 보기</h2></div>${[].concat(t.widget).map((w, i) => `<div id="lab${i}" style="margin-bottom:16px"></div>`).join("")}` : ""}
+    ${t.widget ? `<div class="s-h"><b>§3</b><h2>직접 해 보기</h2></div><details class="labd"><summary>펼쳐서 직접 해 보기 (${[].concat(t.widget).length}개)</summary>${[].concat(t.widget).map((w, i) => `<div id="lab${i}" style="margin-bottom:16px"></div>`).join("")}</details>` : ""}
 
     <div class="s-h"><b>§${t.widget ? 4 : 3}</b><h2>정리</h2></div>
     <div class="note">${esc(t.verdict)}</div>
@@ -1889,6 +1907,19 @@ function about() {
     <p class="muted" style="font-size:13.5px;margin-top:28px">범위: 공통수학1 · 공통수학2 · 대수 · 미적분Ⅰ · 미적분Ⅱ (교과서 단원 순 10개 분야)<br>참고: 김수환, 『심파이 수학』 · 『중급 미분적분학』, SymPy 1.14 Documentation</p>
   </div></div>${foot()}`;
 }
+/* ---------- 상황 화면: 한 상황에 맞는 함수만 ---------- */
+function sitPage(i) {
+  const r = GUIDE[i], tp = TOPICS[r.t - 1], sib = GUIDE.map((g, j) => g.t === r.t && j !== i ? j : -1).filter(j => j >= 0);
+  const fs = r.tools.filter(k => FN[k]).map(k => FN[k]);
+  return `<div class="in page one"><div style="min-width:0">
+    <div class="crumb"><a href="#guide">도구 찾기</a> › <a href="#${tp.slug}">${esc(tp.title)}</a></div>
+    <h1>${esc(r.s)}</h1><p class="muted" style="font-size:17px">${esc(r.note)}</p>
+    <div class="s-h"><b>§1</b><h2>쓰는 함수 ${fs.length}개</h2></div>
+    <div class="sfn">${fs.map(f => `<a class="sfc" href="${fhref(f.k)}"><span class="sfc-h"><b>${esc(f.n)}</b><em>${LIBS[f.lib] || ""}</em><i>함수 설명 →</i></span><span class="sfc-d">${esc(f.sub)}</span>${f.use ? `<pre>${esc(f.use)}</pre>${f.out ? `<span class="sfc-o">${esc(f.out)}</span>` : ""}` : ""}</a>`).join("")}</div>
+    ${sib.length ? `<div class="s-h"><b>§2</b><h2>${esc(tp.title)}의 다른 상황</h2></div><div class="tags">${sib.map(j => `<a class="fchip sib" href="#s/${j}">${esc(GUIDE[j].s)}</a>`).join("")}</div>` : ""}
+    <p style="margin-top:22px"><a href="#${tp.slug}">${esc(tp.title)} 전체 보기 →</a></p>
+  </div></div>${foot()}`;
+}
 function foot() { return `<div class="foot"><div class="in">∑ PyMath · 2026 R&E 수학 C조</div></div>`; }
 
 /* ---------- 설정 ---------- */
@@ -1917,17 +1948,17 @@ function render() {
   const h = decodeURIComponent((location.hash || "#home").slice(1));
   resizeFn = null;
   if (h === "start" || h === "index") { location.replace(h === "start" ? "#about" : "#tree"); return; }
-  const t = TOPICS.find(x => x.slug === h), f = h.startsWith("f/") ? FN[h.slice(2)] : null;
-  const v = t ? "topic" : f ? "fn" : ["guide", "tree", "about"].includes(h) ? h : "home";
-  $("#view").innerHTML = t ? topic(t) : f ? fnPage(f) : { home, guide, tree, about }[v]();
-  $$("nav.main a").forEach(a => { const cur = a.dataset.v === v || (v === "topic" && a.dataset.v === "home") || (v === "fn" && a.dataset.v === "tree"); if (cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const t = TOPICS.find(x => x.slug === h), f = h.startsWith("f/") ? FN[h.slice(2)] : null, si = /^s\/\d+$/.test(h) && GUIDE[+h.slice(2)] ? +h.slice(2) : null;
+  const v = t ? "topic" : f ? "fn" : si !== null ? "sit" : ["guide", "tree", "about"].includes(h) ? h : "home";
+  $("#view").innerHTML = t ? topic(t) : f ? fnPage(f) : si !== null ? sitPage(si) : { home, guide, tree, about }[v]();
+  $$("nav.main a").forEach(a => { const cur = a.dataset.v === v || (v === "topic" && a.dataset.v === "home") || (v === "fn" && a.dataset.v === "tree") || (v === "sit" && a.dataset.v === "guide"); if (cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (v === "home") bindHome();
   if (v === "guide") bindGuide();
   if (v === "tree") bindTree();
   if (f) bindFn(f);
-  if (t) { bindTopic(t); const fs = []; [].concat(t.widget || []).forEach((w, i) => { resizeFn = null; LABS[w]($("#lab" + i)); if (resizeFn) fs.push(resizeFn); }); resizeFn = fs.length ? () => fs.forEach(g => g()) : null; }
+  if (t) { const ld = $(".labd"); if (ld) ld.addEventListener("toggle", () => { if (ld.open && resizeFn) resizeFn(); }); bindTopic(t); const fs = []; [].concat(t.widget || []).forEach((w, i) => { resizeFn = null; LABS[w]($("#lab" + i)); if (resizeFn) fs.push(resizeFn); }); resizeFn = fs.length ? () => fs.forEach(g => g()) : null; }
   window.scrollTo(0, 0);
-  document.title = (t ? t.title + " · " : f ? f.n + " · " : "") + "PyMath 문제풀이 안내서";
+  document.title = (t ? t.title + " · " : f ? f.n + " · " : si !== null ? GUIDE[si].s + " · " : "") + "PyMath 문제풀이 안내서";
 }
 window.addEventListener("hashchange", render);
 let resizeFn = null;
