@@ -1954,6 +1954,12 @@ function render() {
   document.title = (t ? t.title + " · " : f ? f.n + " · " : si !== null ? GUIDE[si].s + " · " : "") + "PyMath 문제풀이 안내서";
 }
 window.addEventListener("hashchange", render);
+/* '문제 찾기'(메뉴·로고·경로 표시)를 누르면 지난 검색어를 지우고 빈 메인 화면으로 */
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href="#home"]'); if (!a) return;
+  try { sessionStorage.removeItem("pm-q"); } catch (err) {}
+  if ((location.hash || "#home") === "#home") { e.preventDefault(); render(); }
+});
 let resizeFn = null;
 window.addEventListener("resize", () => { if (resizeFn) resizeFn(); });
 /* ---------- plotting helper ---------- */
