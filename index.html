@@ -70,6 +70,10 @@ code{font-family:var(--mono);font-size:.88em;background:var(--brand-soft2);borde
 .fchip{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:7px;background:var(--brand-soft2);border:1px solid #b7e3ca;color:var(--brand);text-decoration:none;cursor:pointer}
 :root[data-theme="dark"] .fchip{border-color:#285c3d}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fchip{border-color:#285c3d}}
+:root[data-theme="dark"] .searchbar{border-color:rgba(255,255,255,.6)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .searchbar{border-color:rgba(255,255,255,.6)}}
+:root[data-theme="dark"] .searchbar:focus-within{border-color:var(--brand)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .searchbar:focus-within{border-color:var(--brand)}}
 .fchip:hover{background:var(--brand);color:var(--brand-ink)}
 /* hero */
 .hero{position:relative;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 60% 70% at 50% 0%,var(--hero),transparent 70%),repeating-linear-gradient(to bottom,transparent 0 39px,var(--line2) 39px 40px);text-align:center}
